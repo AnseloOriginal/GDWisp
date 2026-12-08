@@ -1,6 +1,6 @@
 from typing import TypeGuard, TypeIs
 from src.operations.git.diff.types import BaseEventDiff, EventDiff, InstructionDiff, SingularEventDiff, SpecificEventDiff
-from src.operations.project.types import CommentEventData, EventData, InstructionData, ParentEventData, StandardEventData
+from src.operations.project.types import CommentEventData, ElseEventData, EventData, InstructionData, ParentEventData, StandardEventData
 
 
 def is_comment(evt: EventData | None) -> TypeGuard[CommentEventData]:
@@ -8,6 +8,9 @@ def is_comment(evt: EventData | None) -> TypeGuard[CommentEventData]:
 
 def is_standard_event(evt: EventData | None) -> TypeGuard[StandardEventData]:
     return (evt is not None and evt["type"] == "BuiltinCommonInstructions::Standard")
+
+def is_else_event(evt: EventData | None) -> TypeGuard[ElseEventData]:
+    return (evt is not None and evt["type"] == "BuiltinCommonInstructions::Else")
 
 
 def is_event_diff(evt: EventData | EventDiff) -> TypeGuard[EventDiff]:

@@ -1,4 +1,5 @@
 from typing import TypeGuard
+from src.operations.git.diff.logic.events_scope.events.event_else import else_event_diff
 from src.operations.git.diff.logic.events_scope.events.standard_diff import standard_diff
 from src.operations.git.diff.logic.events_scope.events.comment import diff_comment
 from src.operations.git.diff.types import BaseEventDiff, EventDiff, EventStore, SingularEventDiff, SpecificEventDiff, StandardEventDiff
@@ -8,7 +9,6 @@ import src.utils.typing as check
 
 unsupported_events = [
     "BuiltinCommonInstructions::JsCode",
-    "BuiltinCommonInstructions::Else",
     "BuiltinCommonInstructions::ForEachChildVariable",
     "BuiltinCommonInstructions::ForEach",
     "BuiltinCommonInstructions::Group",
@@ -87,6 +87,9 @@ def diff_event(new: EventData | None, old: EventData | None) -> EventDiff | None
         diff_of_type = diff_comment(new,old)
     elif check.is_standard_event(new) and check.is_standard_event(old):
         diff_of_type = standard_diff(new,old)
+    elif check.is_else_event(new) and check.is_else_event(old):
+        diff_of_type = else_event_diff(new,old)
+
 
     if diff_of_type:
         return BaseEventDiff(diff_type="modified",data=diff_of_type)

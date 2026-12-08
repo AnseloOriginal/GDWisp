@@ -95,7 +95,14 @@ class StandardEventDiff(TypedDict):
   variables: list[VariableDiff] | None
   properties: list[OldNewDiff] | None
 
-type SpecificEventDiff = CommentEventDiff | StandardEventDiff
+class ElseEventDiff(TypedDict):
+  type: Literal["Else Event"]
+  actions: list[InstructionDiff | InstructionData]
+  conditions: list[InstructionDiff | InstructionData]
+  variables: list[VariableDiff] | None
+  properties: list[OldNewDiff] | None
+
+type SpecificEventDiff = CommentEventDiff | StandardEventDiff | ElseEventDiff
 
 class SingularEventDiff(TypedDict):
   diff_type: Literal["created", "deleted"]
