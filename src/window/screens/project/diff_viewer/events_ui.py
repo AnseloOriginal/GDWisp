@@ -1,10 +1,10 @@
 import re
 import tkinter as Tk
-from typing import Callable, Literal, Sequence, Tuple
+from typing import Any, Callable, Literal, Sequence, Tuple
 import customtkinter as CTk
 from src.operations.git.diff.logic.events_scope.metadata_scanner import MetadataScanner
 import src.core.colors as colors
-from src.utils.colors import rgb_to_hex
+from src.utils.colors import color_to_str, rgb_to_hex
 from src.utils.diff import old_new_extractor
 from src.utils.string import center_padding
 from src.utils.text_settings import create_heading, variable_diff_to_text_setting, ondiff_to_text_setting
@@ -45,6 +45,14 @@ def create_event_widget(parent,event: diff.EventDiff | events.EventData, meta: M
 					MODIFIED,
 					event["data"]["variables"], event["data"]["properties"]
 				)
+			case {"type": "Else Event"}:
+				return FutureWidget(
+					parent,
+					lambda master,data=event["data"]: ElseEventWidget(master,data,meta,MODIFIED),
+					MODIFIED,
+					event["data"]["variables"], event["data"]["properties"],
+					header="Else Event"
+				)
 	elif is_singular_event_diff(event) or is_event_data(event):
 		main_event = (event["data"] if is_singular_event_diff(event) 
 				else event if is_event_data(event) else None)
@@ -57,14 +65,21 @@ def create_event_widget(parent,event: diff.EventDiff | events.EventData, meta: M
 				return FutureWidget(
 					parent,
 					lambda master: CommentWidget(master,main_event,flag),
-					flag
+					flag, properties=main_event.get("properties")
 				)
 			case {"type": "BuiltinCommonInstructions::Standard"}:
 				return FutureWidget(
 					parent,
 					lambda master: StandardEventWidget(master,main_event,meta,flag),
 					flag,
-					main_event.get("variables")
+					main_event.get("variables"), main_event.get("properties")
+				)
+			case {"type": "BuiltinCommonInstructions::Else"}:
+				return FutureWidget(
+					parent,
+					lambda master: ElseEventWidget(master,main_event,meta,flag),
+					flag,
+					main_event.get("variables"),main_event.get("properties"), header="Else Event"
 				)
 	return None
 	
@@ -119,11 +134,13 @@ class FutureWidget:
 		evt_gen: Callable[[Tk.Widget],BaseEventWidget],
 		flag: Flag = 0,
 		variables: list[events.RootVariableData] | list[diff.VariableDiff] | None = None,
-		properties: list[diff.OldNewDiff] | None = None
+		properties: list[diff.OldNewDiff] | None = None,
+		header: str | None = None
 	):
 		self.flag = flag
 		self.evt_gen = evt_gen
 		self.variables = variable_diff_to_text_setting(variables) if variables else None
+		self.header = header
 		if properties:
 			self.properties: list[ConfigurableTextSetting] | None = []
 			space = ConfigurableTextSetting(text="\n")
@@ -142,7 +159,7 @@ class FutureWidget:
 		print(variables)
 
 	def process(self, **kwargs):
-		if not self.variables:
+		if not self.variables and not self.properties and not self.header:
 			widget = self.evt_gen(self.parent)
 			widget.grid(**kwargs)
 			return widget
@@ -159,10 +176,17 @@ class FutureWidget:
 				font=events_font,
 				padx=5,pady=5
 			)
-			if self.variables or self.properties:
+			if self.variables or self.properties or self.header:
 				extra_details.grid(column=0,row=0,sticky="ew")
 			else:
 				extra_details.destroy()
+			if self.header:
+				event_heading = create_heading(self.header,"",0)
+				extra_details.add_texts(event_heading)
+				if self.variables or self.properties:
+					extra_details.add_texts([ConfigurableTextSetting(text="\n"),
+						ConfigurableTextSetting(text="\n")])
+
 
 			if self.variables:
 				variable_heading = create_heading("Variables")
@@ -264,6 +288,10 @@ class StandardEventWidget(BaseEventWidget):
 		horizontal_line.grid(row=1,column=2,sticky="ns", padx=10, pady=EVENT_BORDER)
 		actions.grid(column=3,row=1,sticky="nsew",pady=2*EVENT_BORDER,padx=(0,EVENT_BORDER))
 		conditions.grid(column=1,row=1,sticky="nsew",pady=2*EVENT_BORDER)
+
+class ElseEventWidget(StandardEventWidget):
+	def __init__(self, parent, event: Any, meta: MetadataScanner, flag: Flag = 0, **kwargs):
+		super().__init__(parent, event, meta, flag, **kwargs)
 		
 
 class InstructionDiffWidget(CTk.CTkFrame):

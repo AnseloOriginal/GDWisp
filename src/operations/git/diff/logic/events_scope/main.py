@@ -90,7 +90,6 @@ def diff_event(new: EventData | None, old: EventData | None) -> EventDiff | None
     elif check.is_else_event(new) and check.is_else_event(old):
         diff_of_type = else_event_diff(new,old)
 
-
     if diff_of_type:
         return BaseEventDiff(diff_type="modified",data=diff_of_type)
     else:
