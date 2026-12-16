@@ -1,6 +1,6 @@
 from typing import TypeGuard, TypeIs
 from src.operations.git.diff.types import BaseEventDiff, EventDiff, InstructionDiff, SingularEventDiff, SpecificEventDiff
-from src.operations.project.types import CommentEventData, ElseEventData, EventData, InstructionData, ParentEventData, StandardEventData
+from src.operations.project.types import CommentEventData, ElseEventData, EventData, ForEachChildVariableEventData, ForEachEventData, InstructionData, LinkEventData, ParentEventData, RepeatEventData, StandardEventData, WhileEventData
 
 
 def is_comment(evt: EventData | None) -> TypeGuard[CommentEventData]:
@@ -12,6 +12,20 @@ def is_standard_event(evt: EventData | None) -> TypeGuard[StandardEventData]:
 def is_else_event(evt: EventData | None) -> TypeGuard[ElseEventData]:
     return (evt is not None and evt["type"] == "BuiltinCommonInstructions::Else")
 
+def is_while_event(evt: EventData | None) -> TypeGuard[WhileEventData]:
+    return (evt is not None and evt["type"] == "BuiltinCommonInstructions::While")
+
+def is_repeat_event(evt: EventData | None) -> TypeGuard[RepeatEventData]:
+    return (evt is not None and evt["type"] == "BuiltinCommonInstructions::Repeat")
+
+def is_for_each_child_event(evt: EventData | None) -> TypeGuard[ForEachChildVariableEventData]:
+    return (evt is not None and evt["type"] == "BuiltinCommonInstructions::ForEachChildVariable")
+
+def is_for_each_event(evt: EventData | None) -> TypeGuard[ForEachEventData]:
+    return (evt is not None and evt["type"] == "BuiltinCommonInstructions::ForEach")
+
+def is_link_event(evt: EventData | None) -> TypeGuard[LinkEventData]:
+    return (evt is not None and evt["type"] == "BuiltinCommonInstructions::Link")
 
 def is_event_diff(evt: EventData | EventDiff) -> TypeGuard[EventDiff]:
     return isinstance(evt.get("data"),dict) and isinstance(evt.get("diff_type"),str)

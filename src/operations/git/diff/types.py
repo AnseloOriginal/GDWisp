@@ -102,7 +102,49 @@ class ElseEventDiff(TypedDict):
   variables: list[VariableDiff] | None
   properties: list[OldNewDiff] | None
 
-type SpecificEventDiff = CommentEventDiff | StandardEventDiff | ElseEventDiff
+class WhileEventDiff(TypedDict):
+  type: Literal["While Event"]
+  actions: list[InstructionDiff | InstructionData]
+  conditions: list[InstructionDiff | InstructionData]
+  while_conditions: list[InstructionDiff | InstructionData]
+  variables: list[VariableDiff] | None
+  properties: list[OldNewDiff] | None
+  special_properties: list[OldNewDiff] | None
+
+class RepeatEventDiff(TypedDict):
+  type: Literal["Repeat Event"]
+  actions: list[InstructionDiff | InstructionData]
+  conditions: list[InstructionDiff | InstructionData]
+  variables: list[VariableDiff] | None
+  properties: list[OldNewDiff] | None
+  special_properties: list[OldNewDiff] | None
+
+class ForEachEventDiff(TypedDict):
+  type: Literal["Foreach Event"]
+  actions: list[InstructionDiff | InstructionData]
+  conditions: list[InstructionDiff | InstructionData]
+  variables: list[VariableDiff] | None
+  properties: list[OldNewDiff] | None
+  special_properties: list[OldNewDiff] | None
+
+class ForEachChildVariableEventDiff(TypedDict):
+  type: Literal["ForeachChildVariable Event"]
+  actions: list[InstructionDiff | InstructionData]
+  conditions: list[InstructionDiff | InstructionData]
+  variables: list[VariableDiff] | None
+  properties: list[OldNewDiff] | None
+  special_properties: list[OldNewDiff] | None
+
+class LinkEventDiff(TypedDict):
+  type: Literal["Link Event"]
+  properties: list[OldNewDiff] | None
+  target: str | tuple[str,str]
+
+type SpecificEventDiff = (
+    CommentEventDiff | StandardEventDiff | ElseEventDiff | 
+    RepeatEventDiff | ForEachEventDiff | ForEachChildVariableEventDiff |
+    WhileEventDiff | LinkEventDiff
+)
 
 class SingularEventDiff(TypedDict):
   diff_type: Literal["created", "deleted"]

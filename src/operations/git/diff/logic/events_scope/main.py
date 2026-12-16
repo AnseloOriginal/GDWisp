@@ -1,4 +1,8 @@
 from typing import TypeGuard
+from src.operations.git.diff.logic.events_scope.events.foreach import foreach_diff
+from src.operations.git.diff.logic.events_scope.events.foreach_child_variable import foreach_child_variable_diff
+from src.operations.git.diff.logic.events_scope.events.repeat import repeat_diff
+from src.operations.git.diff.logic.events_scope.events.while_event import while_diff
 from src.operations.git.diff.logic.events_scope.events.event_else import else_event_diff
 from src.operations.git.diff.logic.events_scope.events.standard_diff import standard_diff
 from src.operations.git.diff.logic.events_scope.events.comment import diff_comment
@@ -9,12 +13,8 @@ import src.utils.typing as check
 
 unsupported_events = [
     "BuiltinCommonInstructions::JsCode",
-    "BuiltinCommonInstructions::ForEachChildVariable",
-    "BuiltinCommonInstructions::ForEach",
     "BuiltinCommonInstructions::Group",
-    "BuiltinCommonInstructions::Link",
-    "BuiltinCommonInstructions::Repeat",
-    "BuiltinCommonInstructions::While"
+    "BuiltinCommonInstructions::Link"
 ]
 def diff_events(events: list[EventData], old: list[EventData] | None):
     print("-----Testing Events----")
@@ -89,6 +89,16 @@ def diff_event(new: EventData | None, old: EventData | None) -> EventDiff | None
         diff_of_type = standard_diff(new,old)
     elif check.is_else_event(new) and check.is_else_event(old):
         diff_of_type = else_event_diff(new,old)
+    elif check.is_while_event(new) and check.is_while_event(old):
+        diff_of_type = while_diff(new,old)
+    elif check.is_repeat_event(new) and check.is_repeat_event(old):
+        diff_of_type = repeat_diff(new,old)
+    elif check.is_for_each_event(new) and check.is_for_each_event(old):
+        diff_of_type = foreach_diff(new,old)
+    elif check.is_for_each_child_event(new) and check.is_for_each_child_event(old):
+        diff_of_type = foreach_child_variable_diff(new,old)
+    elif check.is_link_event(new) and check.is_link_event(old):
+        diff_of_type = link_event_diff()
 
     if diff_of_type:
         return BaseEventDiff(diff_type="modified",data=diff_of_type)

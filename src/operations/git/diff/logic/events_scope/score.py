@@ -1,9 +1,13 @@
+from src.operations.git.diff.logic.events_scope.events.foreach import foreach_event_similarity_score
+from src.operations.git.diff.logic.events_scope.events.foreach_child_variable import foreach_child_variable_event_similarity_score
+from src.operations.git.diff.logic.events_scope.events.link import link_similarity_score
+from src.operations.git.diff.logic.events_scope.events.repeat import repeat_event_similarity_score
+from src.operations.git.diff.logic.events_scope.events.while_event import while_event_similarity_score
 from src.operations.git.diff.logic.events_scope.events.standard_diff import standard_event_similarity_score
 from src.operations.git.diff.logic.events_scope.events.comment import comment_similarity_score
 from src.operations.project.types import EventData
-from rapidfuzz import fuzz
+import src.utils.typing as check
 
-import math
 
 def similarity_score(
 	evt_a: EventData, 
@@ -22,10 +26,20 @@ def similarity_score(
 
 	location_score = location_similarity_score(evt_a_location,evt_b_location)
 	score = 0
-	if evt_a["type"] == "BuiltinCommonInstructions::Comment" and evt_b["type"] == "BuiltinCommonInstructions::Comment":
+	if check.is_comment(evt_a) and check.is_comment(evt_b):
 		score = comment_similarity_score(evt_a,evt_b)
-	elif evt_a["type"] == 'BuiltinCommonInstructions::Standard' and evt_b["type"] == "BuiltinCommonInstructions::Standard":
+	elif check.is_standard_event(evt_a) and check.is_standard_event(evt_b):
 		score = standard_event_similarity_score(evt_a,evt_b)
+	elif check.is_while_event(evt_a) and check.is_while_event(evt_b):
+		score = while_event_similarity_score(evt_a,evt_b)
+	elif check.is_repeat_event(evt_a) and check.is_repeat_event(evt_b):
+		score = repeat_event_similarity_score(evt_a,evt_b)
+	elif check.is_for_each_event(evt_a) and check.is_for_each_event(evt_b):
+		score = foreach_event_similarity_score(evt_a,evt_b)
+	elif check.is_for_each_child_event(evt_a) and check.is_for_each_child_event(evt_b):
+		score = foreach_child_variable_event_similarity_score(evt_a,evt_b)
+	elif check.is_link_event(evt_a) and check.is_link_event(evt_b):
+		score = link_similarity_score(evt_a,evt_b)
 
 	return (location_score + score) / 2
 
